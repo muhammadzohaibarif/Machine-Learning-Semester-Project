@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # AI-Based Job Matching System
 
 Upload a PDF resume, see which jobs fit it best, which skills are missing, and which other roles match.
@@ -129,3 +130,6 @@ After analyzing a PDF resume, the Career Hub appears directly below the result s
 - Advanced live search filters for keyword, country/region, city/location and remote/on-site mode.
 
 Tracker and alert records are stored locally in `data/career_tracker.sqlite3` on the machine running the Flask app. Job listings are fetched from the configured public providers; availability and geographic coverage depend on those providers.
+=======
+
+>>>>>>> origin/main
