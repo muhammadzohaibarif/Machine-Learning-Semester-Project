@@ -1,0 +1,38 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets and local config
+.env
+
+# Data that must not be committed (large, licensed, or personal)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/private/
+
+# Trained models and indexes (rebuild them with the scripts)
+models/artifacts/*
+!models/artifacts/.gitkeep
+*.pkl
+*.joblib
+*.faiss
+
+# Real resumes must never be committed. Sample resumes live in data/sample/ only.
+resumes_private/
+uploads/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Local application tracker database
+/data/career_tracker.sqlite3
+/data/career_tracker.sqlite3-shm
+/data/career_tracker.sqlite3-wal

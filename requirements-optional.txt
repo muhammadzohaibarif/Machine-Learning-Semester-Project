@@ -1,0 +1,8 @@
+# Install these when you reach the matching phase that needs them.
+# Each one is optional: the baseline (TF-IDF + skill overlap) works without them.
+
+sentence-transformers>=2.7     # semantic embeddings (Day 9)
+faiss-cpu>=1.8                 # fast similarity search (Day 10)
+spacy>=3.7                     # stronger skill/entity extraction (Day 7-8)
+xgboost>=2.0                   # only if an ML re-ranker is justified by evaluation (Day 16)
+psycopg2-binary>=2.9           # only if you move from SQLite to PostgreSQL

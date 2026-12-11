@@ -1,0 +1,17 @@
+# Core (everything the baseline needs)
+pandas>=2.0
+numpy>=1.26
+scikit-learn>=1.3
+pdfplumber>=0.10
+pypdf>=4.0
+flask>=3.0
+joblib>=1.3
+
+# Development
+pytest>=8.0
+reportlab>=4.0          # only used by scripts/make_sample_data.py to create sample resume PDFs
+
+# Only needed when index.html is opened from disk instead of through Flask
+# flask-cors>=4.0
+
+# Later phases (see requirements-optional.txt)

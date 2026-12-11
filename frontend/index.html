@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobMatch: resume to job matching</title>
+  <meta name="description" content="Upload a PDF resume, see which jobs fit it best and which skills you are missing.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101828'/%3E%3Crect x='7' y='13' width='18' height='7' fill='%23FFE14D'/%3E%3Crect x='7' y='8' width='11' height='2.5' rx='1' fill='%23fff'/%3E%3Crect x='7' y='23' width='14' height='2.5' rx='1' fill='%23fff'/%3E%3C/svg%3E">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+</head>
+<body>
+  <a class="skip visually-hidden-focusable" href="#analyze">Skip to the upload form</a>
+
+  <header class="topbar">
+    <div class="container topbar__in">
+      <a class="brand" href="#top" aria-label="JobMatch home">
+        <img id="brandLogo" class="brand__logo" src="assets/logo.png" alt="" width="30" height="30" hidden>
+        <svg id="brandMark" width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#101828"/>
+          <rect x="7" y="13" width="18" height="7" fill="#FFE14D"/>
+          <rect x="7" y="8" width="11" height="2.5" rx="1" fill="#fff"/>
+          <rect x="7" y="23" width="14" height="2.5" rx="1" fill="#fff"/>
+        </svg>
+        <span id="brandName">JobMatch</span>
+      </a>
+      <nav id="topnav" class="topnav" aria-label="Page sections">
+        <a href="#analyze">Analyze</a>
+        <a href="#careerToolkit">Career Hub</a>
+        <a href="#results" id="navResults" class="topnav__results" hidden>My results</a>
+        <a href="#how">How it works</a>
+        <a href="#scores">Scores</a>
+        <a href="#faq">FAQ</a>
+        <a href="#about">About</a>
+      </nav>
+      <span id="modePill" class="mode" data-mode="checking" role="status">Checking server</span>
+      <button id="menuBtn" class="menu-btn" type="button" aria-expanded="false" aria-controls="topnav" aria-label="Menu">
+        <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- ===== Hero + upload ===== -->
+    <section class="hero container" id="analyze">
+      <div class="row gx-lg-5 gy-5 align-items-start">
+        <div class="col-lg-7">
+          <h1 class="hero__title">Your resume, highlighted against real job postings</h1>
+          <p class="hero__lead">Upload a PDF resume. JobMatch ranks jobs by how well your skills cover them and shows the skills you still need.</p>
+
+          <div id="heroCards" class="herocards">
+            <div id="heroFields" class="fieldpills" role="group" aria-label="Show an example from another field"></div>
+
+            <div class="legend" role="group" aria-label="How to read the results">
+              <p id="legendTitle" class="legend__title">Example: a data analyst posting asks for</p>
+              <div id="legendChips" class="chips">
+                <span class="chip chip--have sweep" style="--i:0">Python</span>
+                <span class="chip chip--have sweep" style="--i:1">SQL</span>
+                <span class="chip chip--have sweep" style="--i:2">Excel</span>
+                <span class="chip chip--miss" style="--i:3">Tableau</span>
+                <span class="chip chip--miss" style="--i:4">Statistics</span>
+              </div>
+              <p id="legendNote" class="legend__note">Highlighted skills are on the resume. Dashed skills are missing from it.</p>
+            </div>
+
+            <div class="meter" role="group" aria-label="Example match scores">
+              <p id="meterTitle" class="meter__title">Example: how three jobs might fit a technology resume</p>
+              <div id="meterRows">
+                <div class="meter__row" style="--w:86%; --c:#3DD68C"><span class="meter__name">Data analyst</span><span class="meter__bar"><i></i></span><b class="meter__num"><span class="count" data-to="86">86</span>%</b></div>
+                <div class="meter__row" style="--w:57%; --c:#FFD60A"><span class="meter__name">QA engineer</span><span class="meter__bar"><i></i></span><b class="meter__num"><span class="count" data-to="57">57</span>%</b></div>
+                <div class="meter__row" style="--w:29%; --c:#FF9F1C"><span class="meter__name">Network engineer</span><span class="meter__bar"><i></i></span><b class="meter__num"><span class="count" data-to="29">29</span>%</b></div>
+              </div>
+              <p id="meterNote" class="meter__note">Examples only. Your own results come from your PDF.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-5">
+          <form id="uploadForm" class="uploader" novalidate>
+            <h2 class="uploader__title">Analyze a resume</h2>
+
+            <label class="drop" id="drop" for="resumeInput">
+              <input id="resumeInput" class="visually-hidden" type="file" accept="application/pdf,.pdf">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6"/><path d="m9.5 13.5 2.5-2.5 2.5 2.5"/>
+              </svg>
+              <span class="drop__main"><span class="drop__idle">Drop your PDF here</span><span class="drop__over">Release to upload</span></span>
+              <span class="drop__sub">or click to choose a file</span>
+              <span class="drop__rules">PDF with selectable text, English, up to 5 MB. Scanned images are not supported.</span>
+            </label>
+
+            <div id="fileChip" class="filechip" hidden>
+              <span class="filechip__name" id="fileName"></span>
+              <span class="filechip__size" id="fileSize"></span>
+              <button type="button" id="fileRemove" class="filechip__x" aria-label="Remove file">
+                <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2L2 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+              </button>
+            </div>
+
+            <p id="scanStatus" class="scan-status" role="status" aria-live="polite" hidden></p>
+
+            <div class="field">
+              <label for="targetJob" class="form-label">Target job title <span class="optional">(optional)</span></label>
+              <input id="targetJob" class="form-control" type="text" placeholder="For example, Registered nurse" autocomplete="off" maxlength="100">
+            </div>
+
+            <div class="field">
+              <label for="topK" class="form-label">Jobs to show</label>
+              <select id="topK" class="form-select"></select>
+            </div>
+
+            <div id="formError" class="form-error" role="alert" hidden></div>
+
+            <button type="submit" id="submitBtn" class="btn btn-go">Analyze resume</button>
+            <p id="privacyNote" class="privacy"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Results (filled by JavaScript) ===== -->
+    <section id="results" class="results" aria-labelledby="resultsTitle" hidden>
+      <div class="container">
+        <div class="results__head">
+          <div class="results__intro">
+            <h2 id="resultsTitle" tabindex="-1">Results</h2>
+            <p id="summary" class="summary"></p>
+          </div>
+          <div class="results__actions">
+            <button id="btnJson" class="btn btn-ghost" type="button">Download JSON</button>
+            <button id="btnPrint" class="btn btn-ghost" type="button">Print or save as PDF</button>
+            <button id="btnReset" class="btn btn-ghost" type="button">Analyze another resume</button>
+          </div>
+        </div>
+
+        <div id="demoNotice" class="notice" hidden>
+          <strong id="noticeLead"></strong> <span id="noticeText"></span>
+        </div>
+
+        <div id="kpis" class="kpis" aria-label="Summary of the results"></div>
+
+        <!-- Career toolkit: local tracker, ATS guidance, cover letter, roadmap and alerts -->
+        <section class="block career-toolkit" id="careerToolkit" aria-labelledby="toolkitTitle">
+          <div class="block__head"><h3 id="toolkitTitle">Personal Dashboard &amp; Career Hub</h3><p class="lead-sm">Analyze your resume once, then use these tools from this dashboard.</p></div>
+          <div class="toolkit-stats" id="trackerStats" aria-live="polite"><span>Saved: 0</span><span>Applied: 0</span><span>Interviews: 0</span><span>Selected: 0</span></div>
+          <div class="toolkit-grid">
+            <article class="tool-card"><h4>Resume &amp; ATS-style analyzer</h4><p id="atsScore" class="tool-score">Waiting for resume analysis…</p><div class="ats-meter"><span id="atsMeterFill"></span></div><ul id="atsTips"></ul><p class="form-hint" id="atsDisclaimer">Transparent resume-readiness checks; not a commercial ATS certification.</p></article>
+            <article class="tool-card"><h4>Smart cover letter generator</h4><p class="form-hint">Select a job from Best Matches, then generate and edit a role-specific template draft.</p><button type="button" class="btn btn-ink btn-sm" id="makeLetter">Generate cover letter</button><textarea id="coverLetter" class="form-control mt-2" rows="7" placeholder="Your tailored cover letter will appear here..."></textarea><button type="button" class="btn btn-ghost btn-sm mt-2" id="copyLetter">Copy draft</button></article>
+            <article class="tool-card"><h4>Personalized career roadmap</h4><p id="roadmapIntro" class="form-hint">Analyze your resume to see suggested next skills.</p><ol id="roadmapList"></ol></article>
+            <article class="tool-card"><h4>Job alerts &amp; saved searches</h4><form id="alertForm"><input id="alertKeyword" class="form-control form-control-sm mb-2" placeholder="Keyword e.g. Python developer" maxlength="100" required><select id="alertRegion" class="form-select form-select-sm mb-2"><option value="worldwide">Worldwide</option><option value="pakistan">Pakistan</option></select><button class="btn btn-ink btn-sm" type="submit">Save alert</button> <button class="btn btn-ghost btn-sm" type="button" id="checkAlerts">Check saved alerts</button></form><p class="form-hint" id="alertCheckStatus">Saved searches are checked when you click the button; no background/email notifications are sent.</p><ul id="alertList"></ul></article>
+          </div>
+          <div class="tool-card mt-3"><h4>Saved jobs &amp; application tracker</h4><p class="form-hint">Save a live or recommended job, then update its progress.</p><div id="applicationList" class="application-list">No saved applications yet.</div></div>
+        </section>
+
+        <div class="resume-skills">
+          <h3 class="label-h">Skills found on your resume</h3>
+          <div id="resumeSkills" class="chips"></div>
+        </div>
+
+        <!-- Best matches -->
+        <section class="block" aria-labelledby="matchesTitle">
+          <div class="block__head">
+            <h3 id="matchesTitle">Best matches</h3>
+            <div class="live-search-tools" aria-label="Live external job search">
+              <label class="visually-hidden" for="liveQuery">Optional live job keyword</label>
+              <input id="liveQuery" class="form-control form-control-sm" type="search" placeholder="Job keyword (optional)" maxlength="80">
+              <input id="liveLocation" class="form-control form-control-sm" type="search" placeholder="City / location (optional)" maxlength="80" aria-label="City or location">
+              <label class="visually-hidden" for="liveWorkMode">Work mode</label>
+              <select id="liveWorkMode" class="form-select form-select-sm"><option value="any">Any work mode</option><option value="remote">Remote only</option><option value="onsite">On-site / hybrid</option></select>
+              <label class="visually-hidden" for="liveRegion">Job region</label>
+              <select id="liveRegion" class="form-select form-select-sm">
+                <option value="worldwide">Worldwide</option>
+                <option value="pakistan">Pakistan only</option>
+              </select>
+              <button type="button" id="liveSearchBtn" class="btn btn-ink btn-sm">Find live jobs</button>
+            </div>
+            <p id="liveSearchStatus" class="form-hint live-search-status" role="status" aria-live="polite">Live search fetches external listings when requested. Links open the external job listing or application page.</p>
+            <div class="controls">
+              <label class="control">Search these jobs
+                <input id="jobSearch" class="form-control form-control-sm" type="search" placeholder="Title or company" autocomplete="off">
+              </label>
+              <label class="control">Sort by
+                <select id="sortBy" class="form-select form-select-sm">
+                  <option value="score">Match score (best first)</option>
+                  <option value="coverage">Skill coverage (most skills first)</option>
+                  <option value="missing">Fewest missing skills</option>
+                  <option value="company">Company A to Z</option>
+                  <option value="title">Job title A to Z</option>
+                </select>
+              </label>
+              <label class="control">Minimum score
+                <span class="control__range">
+                  <input id="minScore" type="range" min="0" max="90" step="5" value="0" class="form-range">
+                  <output id="minScoreOut" for="minScore">0%</output>
+                </span>
+              </label>
+              <div class="control">Quick filter
+                <span id="presets" class="presets">
+                  <button type="button" class="preset" data-min="all" data-val="0">All</button>
+                  <button type="button" class="preset" data-min="good" data-val="55">Good fit or better</button>
+                  <button type="button" class="preset" data-min="strong" data-val="75">Strong fit</button>
+                </span>
+              </div>
+            </div>
+          </div>
+          <p class="listcount-row"><span id="listCount" class="listcount" role="status" aria-live="polite"></span> <button type="button" id="resetFilters" class="linkbtn" hidden>Clear filters</button></p>
+          <div class="row g-4">
+            <div class="col-lg-7">
+              <ol id="jobList" class="joblist"></ol>
+              <div id="jobEmpty" class="empty" hidden><p>No jobs match these filters.</p><button type="button" class="btn btn-ghost btn-sm" id="emptyReset">Show all jobs</button></div>
+            </div>
+            <div class="col-lg-5">
+              <aside id="detail" class="detail" aria-live="polite"></aside>
+            </div>
+          </div>
+        </section>
+
+        <!-- Skills to learn -->
+        <section class="block" aria-labelledby="learnTitle">
+          <div class="block__head"><h3 id="learnTitle">Skills to learn next</h3></div>
+          <p id="learnLead" class="lead-sm"></p>
+          <div id="plotLearn" class="plot" role="img" aria-label="Chart of the skills missing most often"></div>
+        </section>
+
+        <!-- Target job -->
+        <section id="targetSection" class="block" aria-labelledby="targetTitle">
+          <div class="block__head"><h3 id="targetTitle">Target job</h3></div>
+          <div class="row g-4">
+            <div class="col-lg-7"><div id="targetBody" class="target"></div></div>
+            <div class="col-lg-5">
+              <form id="targetForm" class="target-form" novalidate>
+                <label for="targetInput" class="form-label">Check another job title</label>
+                <div class="target-form__row">
+                  <input id="targetInput" class="form-control" type="text" placeholder="For example, Civil engineer" autocomplete="off" maxlength="100">
+                  <button id="targetBtn" class="btn btn-ink" type="submit">Check job</button>
+                </div>
+                <p id="targetMsg" class="form-hint" role="status"></p>
+                <div id="targetQuick" class="quicks" hidden></div>
+                <div id="targetHistory" class="history" hidden></div>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Alternative jobs -->
+        <section class="block" aria-labelledby="altTitle">
+          <div class="block__head"><h3 id="altTitle">Other roles that fit your skills</h3></div>
+          <div id="plotAlt" class="plot" role="img" aria-label="Chart of alternative roles and their match scores"></div>
+        </section>
+
+        <p id="disclaimer" class="disclaimer"></p>
+
+
+      </div>
+    </section>
+
+    <!-- ===== How it works ===== -->
+    <section id="how" class="info container">
+      <h2>How it works</h2>
+      <ol class="steps">
+        <li>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="10" y="5" width="28" height="38" rx="4" fill="#fff" stroke="#101828" stroke-width="2"/><rect class="ico__bar" x="16" y="13" width="16" height="4" rx="2" fill="#FFD60A"/><rect class="ico__bar" x="16" y="21" width="12" height="4" rx="2" fill="#A3D94F" style="--d:.15s"/><rect class="ico__bar" x="16" y="29" width="14" height="4" rx="2" fill="#FF9F1C" style="--d:.3s"/></svg>
+          <span class="steps__n" aria-hidden="true">1</span>
+          <h3>Read the resume</h3>
+          <p>The text is taken out of your PDF and cleaned. Skills are picked out of it.</p>
+        </li>
+        <li>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="6" width="38" height="36" rx="5" fill="#fff" stroke="#101828" stroke-width="2"/><rect class="ico__bar" x="11" y="13" width="26" height="6" rx="3" fill="#1D3FE0"/><rect class="ico__bar" x="11" y="24" width="20" height="6" rx="3" fill="#3DD68C" style="--d:.15s"/><rect class="ico__bar" x="11" y="35" width="10" height="4" rx="2" fill="#FF5C5C" style="--d:.3s"/></svg>
+          <span class="steps__n" aria-hidden="true">2</span>
+          <h3>Compare with jobs</h3>
+          <p>Your resume and each job description are turned into numbers and compared, together with the skills they share.</p>
+        </li>
+        <li>
+          <svg class="ico" viewBox="0 0 48 48" aria-hidden="true"><rect x="5" y="6" width="38" height="36" rx="5" fill="#fff" stroke="#101828" stroke-width="2"/><rect x="11" y="14" width="26" height="8" rx="4" fill="#EEF1F6" stroke="#101828" stroke-opacity=".3"/><rect class="ico__bar" x="11" y="14" width="18" height="8" rx="4" fill="#3DD68C"/><rect x="11" y="28" width="26" height="8" rx="4" fill="#EEF1F6" stroke="#101828" stroke-opacity=".3"/><rect class="ico__bar" x="11" y="28" width="9" height="8" rx="4" fill="#FF9F1C" style="--d:.2s"/></svg>
+          <span class="steps__n" aria-hidden="true">3</span>
+          <h3>Show the gaps</h3>
+          <p>You see the closest jobs, the skills you already have for each one, and the skills worth learning next.</p>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ===== About the scores ===== -->
+    <section id="scores" class="info container">
+      <h2>About the scores</h2>
+      <dl class="defs">
+        <div><dt>Match score</dt><dd>How similar the wording of your resume is to a job description. It is a similarity estimate, not an accuracy percentage.</dd></div>
+        <div><dt>Skill coverage</dt><dd>The share of the skills a job lists that were found on your resume.</dd></div>
+        <div><dt>What the scores can&rsquo;t tell you</dt><dd>Neither number predicts whether you would get the job. A skill the reader misses is shown as missing, so check the lists yourself.</dd></div>
+      </dl>
+
+      <div class="scale" role="group" aria-label="What the colours mean">
+        <p class="scale__title">What the colours mean</p>
+        <div class="scale__bar" aria-hidden="true"></div>
+        <ul class="scale__keys">
+          <li style="--c:#FF5C5C"><i></i>Under 20%<span>Very little of the job is covered</span></li>
+          <li style="--c:#FF9F1C"><i></i>20 to 40%<span>A few skills match</span></li>
+          <li style="--c:#FFD60A"><i></i>40 to 60%<span>About half matches</span></li>
+          <li style="--c:#A3D94F"><i></i>60 to 80%<span>Most skills match</span></li>
+          <li style="--c:#3DD68C"><i></i>80% and up<span>Almost everything matches</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== FAQ ===== -->
+  <section id="faq" class="info container">
+    <h2>Questions people ask</h2>
+    <div class="faq">
+      <details><summary>Does JobMatch apply to jobs for me?</summary><p>The system ranks live listings and provides a View listing & apply link. You review the destination page and submit the application yourself; this demo does not bypass employer controls or submit applications in the background.</p></details>
+      <details><summary>Is it only for computer science students?</summary><p>No. It works with any field, because the comparison is made with the wording of the postings and the titles come from the postings. The quality for a field depends on how many postings from that field are in the dataset.</p></details>
+      <details><summary>Where do the jobs come from?</summary><p>The baseline recommendations use the included sample/prepared dataset. Use Find live jobs to request external listings from Arbeitnow and Remotive. Provider update schedules and availability vary, so verify each listing on its source page.</p></details>
+      <details><summary>Is my resume stored?</summary><p>No. The PDF is read in memory to extract its text and skills and then discarded. There is no database and no account. Even so, upload only a resume you are comfortable sharing.</p></details>
+      <details><summary>Does it use ChatGPT or another chatbot?</summary><p>No. It uses classical machine learning: TF-IDF to turn texts into numbers and cosine similarity to compare them, plus a skill list. Nothing is sent to an outside AI service.</p></details>
+      <details><summary>Why is a skill I wrote shown as missing?</summary><p>Skills are found by matching a list of known skill names. A skill written in an unusual way, or one that is not on the list, can be missed. Check the lists yourself.</p></details>
+      <details><summary>Why was my PDF rejected?</summary><p>The file must be a PDF with selectable text, in English, up to 5 MB. A scanned picture of a page has no text to read. Export the resume from Word or Google Docs as a PDF instead.</p></details>
+      <details><summary>Can I trust the percentages?</summary><p>Use them to compare jobs with each other, not as a chance of being hired. They measure how similar your wording is to a posting.</p></details>
+    </div>
+  </section>
+
+  <!-- ===== About ===== -->
+  <section id="about" class="info container">
+    <h2>About this project</h2>
+    <dl class="defs">
+      <div><dt>What it is</dt><dd>A university machine learning project that matches a resume with job postings and shows the skill gap. <span id="aboutTeam"></span></dd></div>
+      <div><dt>Data</dt><dd id="aboutData">Baseline matching uses the bundled dataset; Find live jobs requests external listings from Arbeitnow and Remotive.</dd></div>
+      <div><dt>Method</dt><dd>Text is cleaned, converted with TF-IDF and compared by cosine similarity. About 245 skills are found with a dictionary. The final score is 90% text similarity and 10% skill coverage.</dd></div>
+      <div><dt>Limits</dt><dd>Resume parsing expects selectable English PDF text. Live-provider coverage, refresh timing and country filters vary. Match scores are similarity estimates, not hiring probabilities.</dd></div>
+    </dl>
+  </section>
+
+  <!-- ===== Printed report (hidden on screen) ===== -->
+  <div id="printReport" class="rp" aria-hidden="true"></div>
+
+  <footer class="foot">
+    <div class="container foot__in">
+      <div class="foot__brand"><img id="footLogo" class="foot__logo" src="assets/logo.png" alt="" width="34" height="34" hidden>
+        <div><strong id="footName">JobMatch</strong><span id="footOwner" class="d-block"></span></div></div>
+      <p class="foot__note mb-0">A university machine learning project. Resumes contain personal details, so only upload documents you are comfortable sharing.</p>
+      <nav class="foot__nav" aria-label="Footer"><a href="#analyze">Analyze</a>
+        <a href="#careerToolkit">Career Hub</a><a href="#faq">FAQ</a><a href="#about">About</a></nav>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/plotly.js-dist-min@2.35.2/plotly.min.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/util.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/suggest.js"></script>
+  <script src="js/hero.js"></script>
+  <script src="js/report.js"></script>
+  <script src="js/render.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
